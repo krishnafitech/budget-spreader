@@ -1,0 +1,28 @@
+line,month,amount
+Product Sales,1,110000
+Product Sales,2,105000
+Product Sales,3,150000
+Product Sales,4,120000
+Product Sales,5,125000
+Product Sales,6,160000
+Product Sales,7,118000
+Product Sales,8,122000
+Product Sales,9,170000
+Product Sales,10,140000
+Product Sales,11,155000
+Product Sales,12,210000
+Service Revenue,1,40000
+Service Revenue,2,42000
+Service Revenue,3,47000
+Service Revenue,4,45000
+Service Revenue,5,46000
+Service Revenue,6,51000
+Service Revenue,7,44000
+Service Revenue,8,43000
+Service Revenue,9,52000
+Service Revenue,10,50000
+Service Revenue,11,49000
+Service Revenue,12,55000
+Travel,1,3000
+Travel,2,-3000
+New Product Line,1,0

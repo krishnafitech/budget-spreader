@@ -1,0 +1,10 @@
+line,annual_amount,method,profile
+Office Rent,240000,even,
+Product Sales,1850000,seasonal,
+Service Revenue,620000.50,seasonal,
+Marketing Events,95000,profile,events
+Annual Bonus,180000,profile,bonus
+Travel,72000,seasonal,
+New Product Line,300000,seasonal,
+Training,40000,profile,training_plan
+Insurance,10000.01,even,
