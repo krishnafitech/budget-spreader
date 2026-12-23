@@ -10,7 +10,7 @@ It does not connect to any system. It reads CSV files you prepare, for example f
 - `seasonal`: weights from the line's prior-year monthly actuals
 - `profile`: weights from a named profile, for example a bonus paid in March
 - Weights do not need to add up to 1. Each month gets annual times its weight divided by the total weight.
-- Each month is rounded to 2 decimals (halves away from zero). The rounding difference goes on the largest month, so each line adds up exactly. The annual amount is first rounded to 2 decimals.
+- Each month is rounded down to 2 decimals. The cents left over, always fewer than 12, go one each to the months that lost the largest fraction, earliest month first on a tie (the largest remainder method). Each line adds up exactly, no month is more than one cent from its exact share, and a month with zero weight never receives anything. The annual amount is first rounded to 2 decimals (halves away from zero).
 - A seasonal line falls back to even when it has no prior-year actuals or the prior-year total is zero or negative. A profile line falls back to even when the profile is missing or its weights total zero or less. Each fallback is reported with the reason.
 
 ## Install
