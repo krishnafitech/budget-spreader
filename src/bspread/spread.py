@@ -4,7 +4,7 @@ from __future__ import annotations
 import csv
 from collections import defaultdict
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal, InvalidOperation
 from pathlib import Path
 
 CENT = Decimal("0.01")
@@ -75,14 +75,21 @@ def read_monthly(path: str | Path | None, key: str, value: str) -> dict[str, lis
 
 
 def spread_by_weights(annual: Decimal, weights: list[Decimal]) -> list[Decimal]:
-    """Split annual by weights, round to cents, and put the rounding difference on the largest month."""
+    """Split annual by weights to whole cents that add up exactly (largest remainder method).
+
+    Each month is first rounded down to a cent. The cents left over, always fewer
+    than 12, go one each to the months that lost the largest fraction, earliest
+    month first on a tie. So no month is more than one cent from its exact share,
+    and a month with zero weight never receives anything.
+    """
     annual = annual.quantize(CENT, ROUND_HALF_UP)
     total = sum(weights)
-    months = [(annual * w / total).quantize(CENT, ROUND_HALF_UP) for w in weights]
-    diff = annual - sum(months)
-    if diff:
-        largest = max(range(12), key=lambda i: (abs(months[i]), -i))
-        months[largest] += diff
+    exact = [annual * w / total for w in weights]
+    months = [x.quantize(CENT, ROUND_FLOOR) for x in exact]
+    left = int((annual - sum(months)) / CENT)
+    order = sorted(range(len(weights)), key=lambda i: (-(exact[i] - months[i]), i))
+    for i in order[:left]:
+        months[i] += CENT
     return months
 
 

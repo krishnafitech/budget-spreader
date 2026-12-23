@@ -10,10 +10,10 @@ from bspread.spread import BudgetLine, read_budget, spread_by_weights, spread_li
 EX = Path(__file__).resolve().parents[1] / "examples"
 
 
-def test_even_spread_puts_rounding_on_largest_month():
+def test_even_spread_gives_leftover_cents_to_the_first_months():
     months = spread_by_weights(D("100"), [D(1)] * 12)
     assert sum(months) == D("100.00")
-    assert months[0] == D("8.37") and months[1:] == [D("8.33")] * 11
+    assert months[:4] == [D("8.34")] * 4 and months[4:] == [D("8.33")] * 8
 
 
 def test_seasonal_weights_sum_exactly():
@@ -26,7 +26,32 @@ def test_seasonal_weights_sum_exactly():
 
 def test_negative_annual_amount_sums_exactly():
     months = spread_by_weights(D("-100"), [D(1)] * 12)
-    assert sum(months) == D("-100.00") and months[0] == D("-8.37")
+    assert sum(months) == D("-100.00")
+    assert months[:8] == [D("-8.33")] * 8 and months[8:] == [D("-8.34")] * 4
+
+
+def test_tiny_line_never_lands_in_a_zero_weight_month():
+    # Version 0.1.0 returned 0.01 in month 1, which has zero weight.
+    weights = [D(0), D("9.728"), D(0), D(0), D(0), D("0.065"), D("6.603"), D("8.308"), D(0), D(0), D(0), D("9.868")]
+    months = spread_by_weights(D("0.01"), weights)
+    assert sum(months) == D("0.01") and months[0] == 0
+    assert months[11] == D("0.01")          # the month with the largest share gets the cent
+
+
+def test_random_lines_stay_within_one_cent_and_keep_their_sign():
+    import random
+    rng = random.Random(5)
+    for _ in range(3000):
+        annual = D(str(round(rng.choice([rng.uniform(0, 5e6), rng.uniform(0, 50), rng.uniform(0, 1)]), 2)))
+        weights = [D(str(round(rng.choice([0, 0, rng.random() * 10, rng.random()]), 3))) for _ in range(12)]
+        if sum(weights) <= 0:
+            continue
+        months = spread_by_weights(annual, weights)
+        assert sum(months) == annual
+        for m, w in zip(months, weights):
+            assert m >= 0                                         # version 0.1.0 could return -0.01
+            assert (m == 0) if w == 0 else True
+            assert abs(m - annual * w / sum(weights)) < D("0.01")
 
 
 @pytest.mark.parametrize("prior,reason", [(None, "no prior-year actuals"),
